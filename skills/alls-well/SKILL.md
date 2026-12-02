@@ -12,7 +12,7 @@ You integrate a project with All's Well so that everything that can fail is watc
 Trigger this skill when asked to:
 - Monitor a site, API, certificate, port or host
 - Alert someone when a scheduled job (cron, Laravel scheduler, systemd timer, CI schedule) stops running
-- Connect a server or a WordPress site to All's Well
+- Connect a server, or a WordPress or Craft CMS site, to All's Well
 - Add a status badge, or change who gets alerts
 
 For a one-off question answered in conversation, an AI assistant can use the All's Well MCP server instead (`${ALLS_WELL_URL:-https://alls-well.io}/docs/api/mcp.md`). For anything that belongs to a project, use the manifest below.
@@ -45,6 +45,7 @@ Read the code for what can fail. Ask the person for anything you can't find; nev
 | `routes/console.php`, `app/Console/Kernel.php`, crontabs, systemd timers, `on: schedule` workflows, WP-Cron | Scheduled jobs | A `heartbeat` monitor per job whose silence would hurt |
 | Hosting docs, deploy scripts, Ansible, Terraform | Servers | The server agent: a person installs it (step 6) |
 | WordPress sites | Sites | The WordPress plugin: a person connects it (step 6) |
+| Craft CMS sites (`craftcms/cms` in `composer.json`) | Sites | The Craft plugin: a person connects it (step 6) |
 | Publicly reachable databases, mail or game servers | Ports | A `tcp` monitor |
 
 ## 2. Write `alls-well.json`
@@ -159,7 +160,7 @@ With the MCP server, servers, sites and status pages can be set up from a sessio
 | Set up | Through MCP |
 |---|---|
 | A server | `create-server` returns the install command. Hand it to the person to run on the host as root, or run it yourself if you have access. It holds the server's secret, so don't repeat it in chat |
-| A WordPress, Laravel or PHP site | `create-site` returns the connect steps. Give the person the steps to run or click; they hold the site's secret |
+| A WordPress, Craft CMS, Laravel or PHP site | `create-site` returns the connect steps. Give the person the steps to run or click; they hold the site's secret |
 | A status page | `create-status-page`, then `set-status-page-domain` for a custom domain. Give the person the DNS records it returns, then `verify-status-page-domain` |
 
 A server or site you register proves itself with its first report. Until then its alerts reach only the person you act for, and requested contacts are held. A README badge has no tool: add the markdown from `references/manual-steps.md` yourself, for a monitor on a public status page.
@@ -169,6 +170,7 @@ For anything the MCP tools above don't cover, these have no API. End your work w
 | When the project has | The person |
 |---|---|
 | WordPress sites | Installs the plugin from WordPress.org, then connects it with the steps `create-site` returned, or with **Connect to All's Well** in its settings; for many sites, uses the team enrolment key |
+| Craft CMS sites | Installs the plugin with Composer, connects it with **Connect to All's Well** on **Utilities → All's Well** or the steps `create-site` returned, and adds the cron line that screen shows: Craft has no scheduler, and on many servers only cron can report |
 | Planned downtime | Adds a maintenance window |
 | An outage or maintenance to tell subscribers about | Opens the review link from `draft-notice` and publishes it; an agent can only draft status page notices, including a new end time when maintenance runs over |
 | A WAF, Cloudflare or bot protection in front of the site | Allow-lists the All's Well checkers. Behind Cloudflare, use the `cloudflare-allowlist` skill if you have it, and it's done for them |

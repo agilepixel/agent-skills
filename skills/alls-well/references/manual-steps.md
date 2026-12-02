@@ -48,6 +48,27 @@ The plugin reports WordPress, plugin and theme versions, available updates and s
 4. The team's plan sets how many sites it can connect (see `/pricing`). Past that, connecting is refused until an Owner upgrades or a site is removed; reconnecting a site the team already has always works.
 5. Connecting a new site also adds an `http` monitor on its home page and an `ssl` monitor, unless the team already has one of that kind on the same host or the plan has no room left. They are named after the site, not with the project's prefix, so the sync neither adopts nor prunes them: don't add the same checks to the manifest, or the site is checked twice. `list-monitors` shows them. A site that misses three reports in a row also goes down and alerts the team.
 
+## Connect Craft CMS sites
+
+The plugin reports Craft, plugin and Composer package versions, and checks such as dev mode in production. It needs Craft 5 and PHP 8.2 or later.
+
+1. Install it from the project's folder, and deploy as usual:
+
+   ```bash
+   composer require agilepixel/craft-alls-well
+   php craft plugin/install alls-well
+   ```
+
+2. Connect the site with the button. A Craft administrator does this in a browser:
+   1. In the control panel, open **Utilities → All's Well** and click **Connect to All's Well**.
+   2. Sign in to All's Well, or create a free account there and confirm the email address.
+   3. Choose the team (you must be its Owner or an Admin) and, if you like, who gets alerts. Then click **Connect site**.
+   4. The utility shows the site as connected, and it appears under **Sites**.
+3. Or connect it with the site token from `create-site` or the site's page in All's Well: paste it into **Utilities → All's Well**, under **Connect with a site token or enrolment key instead**, or run `php craft alls-well/connect`, which asks for it, or set `ALLS_WELL_TOKEN` in `.env`. For many sites, set the team enrolment key as `ALLS_WELL_KEY` in each site's `.env`.
+4. **Add the cron line.** Craft has no scheduler of its own, so the plugin reports every hour from cron, run as the web server's user. **Utilities → All's Well** shows the line with the project's path, such as `17 * * * * php /path/to/project/craft alls-well/report`. Until it runs, a visit can send a report that's due on some servers, but not behind full-page caching or on servers that stop PHP with the page. There, a site without cron reports when it connects and then stops, and All's Well emails the team's owners and admins rather than alerting that it's down.
+5. Name each environment with `CRAFT_ENVIRONMENT`, such as `production`, so a copy of the database elsewhere can't report as this site. If the primary site's Base URL isn't the site's address, or depends on the request, also set `ALLS_WELL_SITE_URL`. If this All's Well isn't at `https://alls-well.io`, set `ALLS_WELL_URL` before connecting.
+6. As with WordPress, connecting adds an `http` and an `ssl` monitor for the site unless the team already has them, and the plan sets how many sites the team can connect.
+
 ## Status page and badges
 
 With the All's Well MCP server, `create-status-page`, `set-status-page-domain` and `verify-status-page-domain` do steps 1 and 2. A badge has no tool.
