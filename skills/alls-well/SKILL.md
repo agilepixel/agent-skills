@@ -1,6 +1,6 @@
 ---
 name: alls-well
-description: Use when adding uptime, heartbeat or cron-job monitoring, SSL checks, downtime alerts or a status badge to a project with All's Well (alls-well.io, formerly AgileMonitor); starting work in a codebase that has an alls-well.json; asking what needs attention in a project, or what caused an All's Well incident; updating a plugin, theme or package on a monitored site; or connecting a project's servers, sites, deploy pipeline, status page or maintenance notice to All's Well.
+description: Use when adding uptime, heartbeat or cron-job monitoring, SSL checks, downtime alerts or a status badge to a project with All's Well (alls-well.io, formerly AgileMonitor); starting work in a codebase that has an alls-well.json; asking what needs attention in a project, or what caused an All's Well incident; updating a plugin, theme or package on a monitored site; or connecting a project's servers, its WordPress, Craft CMS, Laravel or PHP sites, deploy pipeline, status page or maintenance notice to All's Well.
 ---
 
 # All's Well
@@ -12,7 +12,7 @@ You integrate a project with All's Well so that everything that can fail is watc
 Trigger this skill when asked to:
 - Monitor a site, API, certificate, port or host
 - Alert someone when a scheduled job (cron, Laravel scheduler, systemd timer, CI schedule) stops running
-- Connect a server, or a WordPress or Craft CMS site, to All's Well
+- Connect a server, a WordPress or Craft CMS site, or a Laravel or PHP app to All's Well
 - Add a status badge, or change who gets alerts
 
 For a one-off question answered in conversation, an AI assistant can use the All's Well MCP server instead (`${ALLS_WELL_URL:-https://alls-well.io}/docs/api/mcp.md`). For anything that belongs to a project, use the manifest below.
@@ -45,7 +45,8 @@ Read the code for what can fail. Ask the person for anything you can't find; nev
 | `routes/console.php`, `app/Console/Kernel.php`, crontabs, systemd timers, `on: schedule` workflows, WP-Cron | Scheduled jobs | A `heartbeat` monitor per job whose silence would hurt |
 | Hosting docs, deploy scripts, Ansible, Terraform | Servers | The server agent: a person installs it (step 6) |
 | WordPress sites | Sites | The WordPress plugin: a person connects it (step 6) |
-| Craft CMS sites (`craftcms/cms` in `composer.json`) | Sites | The Craft plugin: a person connects it (step 6) |
+| Craft CMS sites (`craftcms/cms` in `composer.json`) | Sites | The Craft plugin: add it with Composer yourself; a person connects it (step 6) |
+| Laravel apps (`laravel/framework` in `composer.json`) and other PHP apps on Composer | Sites | The PHP package: add it with Composer yourself; it connects where the app runs (step 6) |
 | Publicly reachable databases, mail or game servers | Ports | A `tcp` monitor |
 
 ## 2. Write `alls-well.json`
@@ -170,7 +171,8 @@ For anything the MCP tools above don't cover, these have no API. End your work w
 | When the project has | The person |
 |---|---|
 | WordPress sites | Installs the plugin from WordPress.org, then connects it with the steps `create-site` returned, or with **Connect to All's Well** in its settings; for many sites, uses the team enrolment key |
-| Craft CMS sites | Installs the plugin with Composer, connects it with **Connect to All's Well** on **Utilities → All's Well** or the steps `create-site` returned, and adds the cron line that screen shows: Craft has no scheduler, and on many servers only cron can report |
+| Craft CMS sites | Installs the plugin from the Plugin Store or with Composer, unless you added it, connects it with **Connect to All's Well** on **Utilities → All's Well** or the steps `create-site` returned, and adds the cron line that screen shows: Craft has no scheduler, and on many servers only cron can report |
+| Laravel or PHP apps | Sets `ALLS_WELL_TOKEN` from `create-site`, or the team's `ALLS_WELL_KEY`, where the app runs, then runs `php artisan alls-well:install` there; Laravel's scheduler must be running. Other PHP apps run `vendor/bin/alls-well connect` once and report hourly from cron |
 | Planned downtime | Adds a maintenance window |
 | An outage or maintenance to tell subscribers about | Opens the review link from `draft-notice` and publishes it; an agent can only draft status page notices, including a new end time when maintenance runs over |
 | A WAF, Cloudflare or bot protection in front of the site | Allow-lists the All's Well checkers. Behind Cloudflare, use the `cloudflare-allowlist` skill if you have it, and it's done for them |

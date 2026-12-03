@@ -52,12 +52,14 @@ The plugin reports WordPress, plugin and theme versions, available updates and s
 
 The plugin reports Craft, plugin and Composer package versions, and checks such as dev mode in production. It needs Craft 5 and PHP 8.2 or later.
 
-1. Install it from the project's folder, and deploy as usual:
+1. Install it from the Plugin Store: in the control panel, open **Plugin Store**, search for "All's Well" and install it (https://plugins.craftcms.com/alls-well). Or install it with Composer from the project's folder, and deploy as usual:
 
    ```bash
    composer require agilepixel/craft-alls-well
    php craft plugin/install alls-well
    ```
+
+   In the codebase you can do this step yourself: installing is recorded in project config, so the next deploy installs it in each environment. Connecting still needs a person, or the site token in the environment.
 
 2. Connect the site with the button. A Craft administrator does this in a browser:
    1. In the control panel, open **Utilities → All's Well** and click **Connect to All's Well**.
@@ -68,6 +70,26 @@ The plugin reports Craft, plugin and Composer package versions, and checks such 
 4. **Add the cron line.** Craft has no scheduler of its own, so the plugin reports every hour from cron, run as the web server's user. **Utilities → All's Well** shows the line with the project's path, such as `17 * * * * php /path/to/project/craft alls-well/report`. Until it runs, a visit can send a report that's due on some servers, but not behind full-page caching or on servers that stop PHP with the page. There, a site without cron reports when it connects and then stops, and All's Well emails the team's owners and admins rather than alerting that it's down.
 5. Name each environment with `CRAFT_ENVIRONMENT`, such as `production`, so a copy of the database elsewhere can't report as this site. If the primary site's Base URL isn't the site's address, or depends on the request, also set `ALLS_WELL_SITE_URL`. If this All's Well isn't at `https://alls-well.io`, set `ALLS_WELL_URL` before connecting.
 6. As with WordPress, connecting adds an `http` and an `ssl` monitor for the site unless the team already has them, and the plan sets how many sites the team can connect.
+
+## Connect Laravel and PHP apps
+
+The PHP package, `agilepixel/alls-well-php`, reports the app's PHP, framework and database versions, every Composer package it runs, and its checks: in Laravel, its configuration, queues and scheduler. It needs PHP 7.3 or later, and Laravel 8 to 13 for the Laravel integration.
+
+1. In the codebase, add the package yourself, and add the settings to `.env.example` with empty values:
+
+   ```bash
+   composer require agilepixel/alls-well-php
+   ```
+
+   ```dotenv
+   ALLS_WELL_TOKEN=
+   ALLS_WELL_SITE_URL=
+   ```
+
+2. Where the app runs, a person sets `ALLS_WELL_TOKEN` to the site token from `create-site` or the site's page in All's Well, and `ALLS_WELL_SITE_URL` to the public address unless `APP_URL` already is it. A report from any other address is refused. For many apps, set the team enrolment key as `ALLS_WELL_KEY` instead. If config is cached, run `php artisan config:cache` again.
+3. **Laravel:** run `php artisan alls-well:install` there. It publishes `config/alls_well.php`, creates the `alls_well_state` table, connects and sends the first report. Reports go out every hour from Laravel's scheduler, so cron must run `* * * * * cd /path/to/app && php artisan schedule:run >> /dev/null 2>&1`. `php artisan alls-well:status` shows how it's set up and sends nothing.
+4. **Other PHP apps** report from cron: also set `ALLS_WELL_STATE_PATH`, run `cd /path/to/app && vendor/bin/alls-well connect` once as the user cron runs as, then add `17 * * * * cd /path/to/app && vendor/bin/alls-well report`.
+5. Local and testing environments never report. As with other sites, connecting adds an `http` and an `ssl` monitor unless the team already has them, and the plan sets how many sites the team can connect.
 
 ## Status page and badges
 
