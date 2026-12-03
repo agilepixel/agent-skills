@@ -9,7 +9,7 @@
     {
       "name": "alls-well",
       "displayName": "All's Well",
-      "description": "Set up uptime, SSL certificate and heartbeat monitoring for a project with All's Well, kept in the repository as alls-well.json, and let its checks through Cloudflare's bot protection",
+      "description": "Set up uptime, SSL certificate and heartbeat monitoring for a project with All's Well, kept in the repository as alls-well.json, connect its WordPress, Craft CMS, Laravel or PHP sites, and let its checks through Cloudflare's bot protection",
       "source": "./",
       "strict": false,
       "skills": [
