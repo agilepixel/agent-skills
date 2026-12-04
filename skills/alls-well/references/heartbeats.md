@@ -2,7 +2,7 @@
 
 A heartbeat monitor goes down when its job hasn't requested the ping URL within the check interval. Request the URL after the job **succeeds**, so a failing job goes quiet and alerts. GET, HEAD and POST all count; the body is ignored.
 
-A ping is recorded straight away (the URL answers `204`), but a heartbeat that is down only recovers at its next check, which can be up to one interval later. A `204` followed by "still down" doesn't mean the ping was lost.
+A ping is recorded straight away (the URL answers `204`). A heartbeat that is down, or still waiting for its first ping, is checked again within a minute of a ping, so "still down" for longer than that means the ping isn't arriving. A new heartbeat waits for its first ping and can't go down before then. However long the interval, a heartbeat is checked at least hourly, so a missed daily run is noticed within an hour of its deadline.
 
 `apply --env-file .alls-well.env` writes each URL into that file as `ALLS_WELL_PING_<NAME>`; it never prints them (from the monitor's name in the manifest: "Nightly backup" becomes `ALLS_WELL_PING_NIGHTLY_BACKUP`). Read it from the environment; never write the URL into the repository.
 
@@ -68,10 +68,10 @@ Cron doesn't read `.env`: set the variable at the top of the crontab, or in the 
 Type=oneshot
 EnvironmentFile=/etc/northwind/alls-well.env
 ExecStart=/usr/local/bin/backup.sh
-ExecStartPost=/usr/bin/curl -fsS --retry 3 --max-time 10 -o /dev/null ${ALLS_WELL_PING_BACKUP}
+ExecStartPost=-/usr/bin/curl -fsS --retry 3 --max-time 10 -o /dev/null ${ALLS_WELL_PING_BACKUP}
 ```
 
-`ExecStartPost` runs only when `ExecStart` succeeded.
+`ExecStartPost` runs only when `ExecStart` succeeded. The `-` keeps a failed ping from marking the unit failed.
 
 ## GitHub Actions schedule
 
@@ -95,7 +95,7 @@ Scheduled workflows can start late or be skipped under load: give the monitor a 
 
 ```js
 await runImport();
-await fetch(process.env.ALLS_WELL_PING_IMPORT, { method: 'POST', signal: AbortSignal.timeout(10_000) });
+await fetch(process.env.ALLS_WELL_PING_IMPORT, { method: 'POST', signal: AbortSignal.timeout(10_000) }).catch(() => {});
 ```
 
 ## WordPress

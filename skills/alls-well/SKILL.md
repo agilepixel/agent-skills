@@ -84,7 +84,7 @@ Commit it at the project root:
 | Contacts are ones the person names | Ask who should be alerted rather than inventing a contact. `validate` lists the names that aren't defined in the manifest; `plan` refuses any that isn't a contact in the team |
 | A new email address must confirm | All's Well emails it a link, and it gets no alerts until the person there confirms. Tell the person who to expect it (step 4) |
 | Intervals are at least the plan's minimum | Free checks every 5 minutes at most, so `check_interval_minutes: 1` needs a paid plan; check `min_interval_minutes` first |
-| A new heartbeat starts with `"is_active": false` | It goes down at once if no ping arrives; switch it on once the ping is deployed |
+| A new heartbeat starts with `"is_active": false` | Its 7-day proving clock runs while it is on, and its first ping proves it; switch it on once the ping is deployed |
 | A heartbeat's interval is the job's period plus its run time plus a margin | There is no grace period. Daily: `check_interval_seconds: 90000`; hourly: `5400` |
 | `url` is a full URL, even for `tcp` and `icmp` | A bare hostname is rejected; only the host is used |
 
